@@ -1,0 +1,33 @@
+name: Build firmware
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PlatformIO
+        run: python -m pip install --upgrade platformio
+      - name: Build
+        run: pio run
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: apator-wmbus-bridge-firmware
+          path: .pio/build/heltec_wifi_lora_32_V2/firmware.bin
+          if-no-files-found: error
+          retention-days: 14
